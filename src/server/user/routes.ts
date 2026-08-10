@@ -1,5 +1,5 @@
 import { z } from "zod";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { UserType } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 
