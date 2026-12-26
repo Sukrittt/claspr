@@ -6,17 +6,17 @@ import { Classroom } from "@/components/server-components/Classroom";
 import { LoadingScreen } from "@/components/skeletons/loading-screen";
 
 interface ClassPageProps {
-  params: {
+  params: Promise<{
     classId: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: { classId: string };
+  params: Promise<{ classId: string }>;
 }) {
-  const { classId } = params;
+  const { classId } = await params;
 
   const classroom = await db.classRoom.findUnique({
     where: { id: classId },
@@ -32,7 +32,7 @@ export async function generateMetadata({
 }
 
 export default async function page({ params }: ClassPageProps) {
-  const { classId } = params;
+  const { classId } = await params;
 
   return (
     <Suspense fallback={<LoadingScreen />}>

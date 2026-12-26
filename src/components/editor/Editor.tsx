@@ -1,7 +1,8 @@
 import { toast } from "sonner";
 import { useAtom } from "jotai";
 import { motion } from "framer-motion";
-import EditorJS from "@editorjs/editorjs";
+import type EditorJS from "@editorjs/editorjs";
+import type { ToolConstructable } from "@editorjs/editorjs";
 import { ClassRoom } from "@prisma/client";
 import { useCallback, useEffect, useRef } from "react";
 
@@ -28,7 +29,7 @@ interface EditorProps {
   disableFollowUp?: boolean;
   getDebouncedContent?: boolean;
   isNotePage?: boolean;
-  customAiTrigger?: JSX.Element;
+  customAiTrigger?: React.JSX.Element;
 }
 
 export const Editor: React.FC<EditorProps> = ({
@@ -44,42 +45,60 @@ export const Editor: React.FC<EditorProps> = ({
   placeholder,
   customAiTrigger,
 }) => {
-  const ref = useRef<EditorJS>();
+  const ref = useRef<EditorJS | undefined>(undefined);
   const mounted = useMounted();
 
   const [isSubmitting, setIsSubmitting] = useAtom(isSubmittingAtom);
   const [, setContent] = useAtom(contentAtom);
 
   const initializeEditor = useCallback(async () => {
-    const EditorJS = (await import("@editorjs/editorjs")).default;
-    //@ts-ignore
-    const Header = (await import("@editorjs/header")).default;
-    //@ts-ignore
-    const Embed = (await import("@editorjs/embed")).default;
-    //@ts-ignore
-    const Table = (await import("@editorjs/table")).default;
-    //@ts-ignore
-    const NestedList = (await import("@editorjs/nested-list")).default;
-    //@ts-ignore
-    const Code = (await import("@editorjs/code")).default;
-    //@ts-ignore
-    const LinkTool = (await import("@editorjs/link")).default;
-    //@ts-ignore
-    const InlineCode = (await import("@editorjs/inline-code")).default;
-    //@ts-ignore
-    const ImageTool = (await import("@editorjs/image")).default;
-    //@ts-ignore
-    const CheckList = (await import("@editorjs/checklist")).default;
-    //@ts-ignore
-    const Quote = (await import("@editorjs/quote")).default;
-    //@ts-ignore
-    const Delimiter = (await import("@editorjs/delimiter")).default;
-    //@ts-ignore
-    const Raw = (await import("@editorjs/raw")).default;
-    //@ts-ignore
-    const Attach = (await import("@editorjs/attaches")).default;
-    //@ts-ignore
-    const Warning = (await import("@editorjs/warning")).default;
+    const [
+      { default: EditorJS },
+      { default: Header },
+      { default: Embed },
+      { default: Table },
+      { default: NestedList },
+      { default: Code },
+      { default: LinkTool },
+      { default: InlineCode },
+      { default: ImageTool },
+      { default: CheckList },
+      { default: Quote },
+      { default: Delimiter },
+      { default: Raw },
+      { default: Attach },
+      { default: Warning },
+    ] = await Promise.all([
+      import("@editorjs/editorjs"),
+      //@ts-ignore
+      import("@editorjs/header"),
+      //@ts-ignore
+      import("@editorjs/embed"),
+      //@ts-ignore
+      import("@editorjs/table"),
+      //@ts-ignore
+      import("@editorjs/nested-list"),
+      //@ts-ignore
+      import("@editorjs/code"),
+      //@ts-ignore
+      import("@editorjs/link"),
+      //@ts-ignore
+      import("@editorjs/inline-code"),
+      //@ts-ignore
+      import("@editorjs/image"),
+      //@ts-ignore
+      import("@editorjs/checklist"),
+      //@ts-ignore
+      import("@editorjs/quote"),
+      //@ts-ignore
+      import("@editorjs/delimiter"),
+      //@ts-ignore
+      import("@editorjs/raw"),
+      //@ts-ignore
+      import("@editorjs/attaches"),
+      //@ts-ignore
+      import("@editorjs/warning"),
+    ]);
 
     if (!ref.current) {
       const editor = new EditorJS({
@@ -169,7 +188,8 @@ export const Editor: React.FC<EditorProps> = ({
           delimiter: Delimiter,
           raw: Raw,
           list: {
-            class: NestedList,
+            // Its types target an older Editor.js, the runtime contract is unchanged.
+            class: NestedList as unknown as ToolConstructable,
             inlineToolbar: true,
             config: {
               defaultStyle: "ordered",

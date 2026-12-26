@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { useAtom } from "jotai";
-import Markdown from "react-markdown";
+import dynamic from "next/dynamic";
 import { ClassRoom } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,6 +34,8 @@ import { PromptValidatorType } from "@/types/validator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CustomTooltip } from "@/components/custom/custom-tooltip";
 import { AiDialogVariants, ContainerVariants } from "@/lib/motion";
+
+const Markdown = dynamic(() => import("react-markdown"));
 
 interface ClassAIDialogProps {
   classroom:

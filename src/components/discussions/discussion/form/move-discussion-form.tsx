@@ -1,4 +1,3 @@
-import qs from "query-string";
 import { Loader2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { DiscussionType } from "@prisma/client";
@@ -11,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { mergeQuery } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useEditDiscussion } from "@/hooks/discussion";
 import { tabs } from "@/components/discussions/discussion-tabs";
@@ -35,28 +35,13 @@ export const MoveDiscussionForm: React.FC<MoveDiscussionFormProps> = ({
     useState<DiscussionType>(discussionType);
 
   const handleQueryChange = useCallback(() => {
-    let currentQuery = {};
-
-    if (params) {
-      currentQuery = qs.parse(params.toString());
-    }
-
-    const updatedQuery: any = {
-      ...currentQuery,
+    const url = mergeQuery(`/c/${classroomId}`, params, {
       tab: selectedTab,
       active: undefined,
-    };
-
-    const url = qs.stringifyUrl(
-      {
-        url: `/c/${classroomId}`,
-        query: updatedQuery,
-      },
-      { skipNull: true }
-    );
+    });
 
     router.push(url);
-  }, [params, selectedTab]);
+  }, [classroomId, params, router, selectedTab]);
 
   const cleanUps = () => {
     handleQueryChange();

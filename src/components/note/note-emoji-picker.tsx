@@ -3,7 +3,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { useTheme } from "next-themes";
 import { Smile, Trash } from "lucide-react";
-import EmojiPicker, { Theme } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+import type { Theme } from "emoji-picker-react";
 
 import {
   Popover,
@@ -12,6 +13,10 @@ import {
 } from "@/components/ui/popover";
 import { useEditNote } from "@/hooks/note";
 import { CustomTooltip } from "@/components/custom/custom-tooltip";
+
+const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
+  ssr: false,
+});
 
 interface EmojiPickerToolProps {
   emojiUrl: string | null;
@@ -37,11 +42,11 @@ export const NoteEmojiPicker: React.FC<EmojiPickerToolProps> = ({
 
   const getTheme = () => {
     if (theme === "dark") {
-      return Theme.DARK;
+      return "dark" as Theme;
     } else if (theme === "light") {
-      return Theme.LIGHT;
+      return "light" as Theme;
     } else {
-      return Theme.AUTO;
+      return "auto" as Theme;
     }
   };
 

@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { useAtom } from "jotai";
-import Markdown from "react-markdown";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -31,6 +31,8 @@ import { CustomTooltip } from "@/components/custom/custom-tooltip";
 import { AiDialogVariants, ContainerVariants } from "@/lib/motion";
 import { AiPersonal, previousConversationTrainingText } from "@/config/ai";
 
+const Markdown = dynamic(() => import("react-markdown"));
+
 /**
  - This component has repetitive code from ai-dialog.tsx. However, it is much more feasible to extract out the logic to generate content for note creation as it is a bit different from the other use cases.
  - The component is responsible for generating content for the note creation page using the AI.
@@ -41,7 +43,7 @@ interface NoteAiProps {
   note: ExtendedNote | FormattedNote;
   moveToEditor: (text: string) => void;
   temperature?: number;
-  customAiTrigger?: JSX.Element;
+  customAiTrigger?: React.JSX.Element;
 }
 
 export const NoteAi: React.FC<NoteAiProps> = ({

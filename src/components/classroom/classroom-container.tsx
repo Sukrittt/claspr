@@ -45,7 +45,7 @@ export type ClassroomOptions =
 export type OptionType = {
   label: string;
   value: ClassroomOptions;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
 };
 
 export const ClassroomContainer: React.FC<ClassroomContainerProps> = ({

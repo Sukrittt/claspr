@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -10,8 +11,12 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { FormattedNote } from "@/types/note";
-import { MaterialsGraph } from "./materials-graph";
 import { CustomTooltip } from "@/components/custom/custom-tooltip";
+
+const MaterialsGraph = dynamic(
+  async () => (await import("./materials-graph")).MaterialsGraph,
+  { ssr: false },
+);
 
 interface MaterialsGraphDialogProps {
   notes: FormattedNote[];

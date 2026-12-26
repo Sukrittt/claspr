@@ -17,7 +17,7 @@ import { AssignmentOptionsDropdown } from "@/components/assignment/assignment-op
 export type OptionType = {
   label: string;
   value: string;
-  icon: JSX.Element;
+  icon: React.JSX.Element;
 };
 
 interface TeacherViewProps {

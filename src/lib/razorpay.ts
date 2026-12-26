@@ -17,9 +17,9 @@ export function isValidPaymentSignature(
   const expected = createHmac("sha256", process.env.RAZORPAY_KEY_SECRET!)
     .update(`${orderId}|${paymentId}`)
     .digest();
-  const received = Buffer.from(signature, "hex");
+  const received = new Uint8Array(Buffer.from(signature, "hex"));
 
   return (
-    received.length === expected.length && timingSafeEqual(received, expected)
+    received.length === expected.length && timingSafeEqual(received, new Uint8Array(expected))
   );
 }
