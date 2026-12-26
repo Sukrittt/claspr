@@ -6,17 +6,17 @@ import { LoadingScreen } from "@/components/skeletons/loading-screen";
 import { CreateAssignment } from "@/components/server-components/CreateAssignment";
 
 interface CreateAssignmentPageProps {
-  params: {
+  params: Promise<{
     classId: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: { classId: string };
+  params: Promise<{ classId: string }>;
 }) {
-  const { classId } = params;
+  const { classId } = await params;
 
   const classroom = await db.classRoom.findUnique({
     where: { id: classId },
@@ -33,8 +33,8 @@ export async function generateMetadata({
   };
 }
 
-export default function page({ params }: CreateAssignmentPageProps) {
-  const { classId } = params;
+export default async function page({ params }: CreateAssignmentPageProps) {
+  const { classId } = await params;
 
   return (
     <Suspense fallback={<LoadingScreen />}>

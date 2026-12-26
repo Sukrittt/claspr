@@ -10,17 +10,17 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
 interface NotePageProps {
-  params: {
+  params: Promise<{
     noteId: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: { noteId: string };
+  params: Promise<{ noteId: string }>;
 }) {
-  const { noteId } = params;
+  const { noteId } = await params;
 
   const note = await db.note.findUnique({
     where: { id: noteId },
@@ -36,7 +36,7 @@ export async function generateMetadata({
 }
 
 export default async function page({ params }: NotePageProps) {
-  const { noteId } = params;
+  const { noteId } = await params;
 
   return (
     <Suspense fallback={<LoadingScreen />}>

@@ -1,6 +1,7 @@
-import qs from "query-string";
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import { mergeQuery } from "@/lib/utils";
 
 export function useQueryChange() {
   const router = useRouter();
@@ -8,25 +9,8 @@ export function useQueryChange() {
   const pathname = usePathname();
 
   const handleQueryChange = useCallback(
-    (initialUrl: string, query: any) => {
-      let currentQuery = {};
-
-      if (params) {
-        currentQuery = qs.parse(params.toString());
-      }
-
-      const updatedQuery: any = {
-        ...currentQuery,
-        ...query,
-      };
-
-      const url = qs.stringifyUrl(
-        {
-          url: initialUrl,
-          query: updatedQuery,
-        },
-        { skipNull: true }
-      );
+    (initialUrl: string, query: Record<string, string | null | undefined>) => {
+      const url = mergeQuery(initialUrl, params, query);
 
       if (pathname === initialUrl) {
         router.replace(url);
@@ -34,7 +18,7 @@ export function useQueryChange() {
         router.push(url);
       }
     },
-    [params]
+    [params, pathname, router]
   );
 
   return handleQueryChange;

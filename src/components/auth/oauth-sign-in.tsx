@@ -78,5 +78,5 @@ const OAuthIcon = {
   google: GoogleIcon,
   github: GitHubIcon,
 } as {
-  [key: string]: (props: LucideProps) => JSX.Element;
+  [key: string]: (props: LucideProps) => React.JSX.Element;
 };

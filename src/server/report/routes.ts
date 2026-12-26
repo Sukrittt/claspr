@@ -6,6 +6,17 @@ import { db } from "@/lib/db";
 import { NovuEvent, novu } from "@/lib/novu";
 import { privateProcedure } from "@/server/trpc";
 
+const adminProcedure = privateProcedure.use(({ ctx, next }) => {
+  if (!ctx.email || ctx.email !== process.env.NEXT_PUBLIC_ADMIN_EMAIL) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "You are not authorized to access this resource.",
+    });
+  }
+
+  return next();
+});
+
 const ReportTypeEnum = z.nativeEnum(ReportType);
 const ReportStatusEnum = z.nativeEnum(ReportStatus);
 
@@ -66,7 +77,7 @@ export const reportIssue = privateProcedure
  * @param {enum} input.reportId - The id of the report.
  * @param {enum} input.reportStatus - The updated status of the report.
  */
-export const updateReport = privateProcedure
+export const updateReport = adminProcedure
   .input(
     z.object({
       reportId: z.string(),
@@ -112,7 +123,7 @@ export const updateReport = privateProcedure
  * @param {object} input - The input parameters for deleting a report.
  * @param {enum} input.reportId - The id of the report.
  */
-export const removeReport = privateProcedure
+export const removeReport = adminProcedure
   .input(
     z.object({
       reportId: z.string(),
@@ -149,21 +160,14 @@ export const removeReport = privateProcedure
  * @param {object} input - The input parameters for getting reports.
  * @return {object} - A list of report objects.
  */
-export const getReports = privateProcedure
+export const getReports = adminProcedure
   .input(
     z.object({
       reportStatus: ReportStatusEnum.optional(),
     }),
   )
-  .query(async ({ ctx, input }) => {
+  .query(async ({ input }) => {
     const { reportStatus } = input;
-
-    if (ctx.email !== process.env.NEXT_PUBLIC_ADMIN_EMAIL) {
-      throw new TRPCError({
-        code: "UNAUTHORIZED",
-        message: "You are not authorized to access this resource.",
-      });
-    }
 
     const reports = await db.report.findMany({
       where: {

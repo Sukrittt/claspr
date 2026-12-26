@@ -67,6 +67,7 @@ export const CreditsForm: React.FC<CreditsFormProps> = ({ role, username }) => {
         case "STUDENT":
           totalAmt = pricingStrategy.STUDENT.perCredit * credits;
           setAmount(totalAmt);
+          break;
         case "TEACHER":
           totalAmt = pricingStrategy.TEACHER.perCredit * credits;
           setAmount(totalAmt);
@@ -85,8 +86,7 @@ export const CreditsForm: React.FC<CreditsFormProps> = ({ role, username }) => {
       return;
     }
 
-    const parsedCredits = parseInt(credits);
-    makePayment({ amount, credits: parsedCredits, username });
+    makePayment({ amount, username });
   }
 
   return (

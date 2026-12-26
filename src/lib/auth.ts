@@ -1,3 +1,4 @@
+import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { TRPCError } from "@trpc/server";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -7,6 +8,11 @@ import { NextAuthOptions, getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
 import { db } from "@/lib/db";
+
+// Recent next-auth 4 releases prefer NEXTAUTH_URL over the request host.
+// This app is served from several Vercel domains and previews, so on Vercel the
+// request host has to win or sign-in callbacks go to the wrong domain.
+if (process.env.VERCEL) delete process.env.NEXTAUTH_URL;
 
 function getGoogleCredentials() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -109,7 +115,8 @@ export const authOptions: NextAuthOptions = {
       });
 
       if (!dbUser) {
-        token.id = user!.id;
+        // No `user` means a cookie that outlived its deleted account.
+        if (user) token.id = user.id;
         return token;
       }
 
@@ -127,7 +134,8 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-export const getAuthSession = () => getServerSession(authOptions);
+// The jwt callback reads the user from the database, so share one lookup per render.
+export const getAuthSession = cache(() => getServerSession(authOptions));
 
 type Credentials = {
   email: string;

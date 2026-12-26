@@ -11,7 +11,7 @@ export const usePayment = () => {
 
 
   return trpc.payment.makePayment.useMutation({
-    onSuccess: (_, { credits }) => {
+    onSuccess: ({ credits }) => {
       toast.success(
         `Payment Successful. We've added ${credits} credit${credits > 1 ? "s" : ""} to your account.`,
       );

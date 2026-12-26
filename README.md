@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Claspr
 
-## Getting Started
+A classroom platform for teachers and students: classrooms organised in folders with drag and drop, assignments with an in-app review workflow, Notion-style notes, discussions, a calendar, and an AI assistant that knows the classroom, note or assignment you are working on.
 
-First, run the development server:
+Built with Next.js (App Router), React, tRPC, Prisma with PostgreSQL, NextAuth and Tailwind CSS.
+
+## Run it locally
+
+You need Node.js 20.9 or later, pnpm and a PostgreSQL database.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+pnpm prisma db push   # empty development database only
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm lint` runs ESLint. `pnpm build` also type-checks.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+| Variable | Used for |
+| --- | --- |
+| `DATABASE_URL`, `DIRECT_URL` | PostgreSQL, pooled and direct connections |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | Sessions |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Social sign-in |
+| `GROQ_API_KEY` | AI assistant |
+| `UPLOADTHING_APP_ID`, `UPLOADTHING_SECRET` | File uploads |
+| `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY` | Cover images |
+| `NOVU_API_KEY`, `NEXT_PUBLIC_APPLICATION_IDENTIFIER` | Notifications |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits. Requests are allowed when Redis is unreachable |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Buying AI credits |
+| `NEXT_PUBLIC_ADMIN_EMAIL` | Account that can see reports |

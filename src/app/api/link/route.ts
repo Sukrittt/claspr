@@ -1,38 +1,29 @@
-import axios from "axios";
+import { getAuthSession } from "@/lib/auth";
+import { fetchPublicUrl } from "@/lib/safe-fetch";
 
 export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const href = url.searchParams.get("url");
+  const session = await getAuthSession();
+  if (!session) return new Response("Unauthorized", { status: 401 });
 
-  if (!href) {
-    return new Response("Invalid Link", { status: 400 });
-  }
+  const href = new URL(req.url).searchParams.get("url");
+  if (!href) return new Response("Invalid Link", { status: 400 });
 
-  const res = await axios(href);
+  try {
+    const res = await fetchPublicUrl(href);
+    const html = (await res.text()).slice(0, 500_000);
 
-  const titleMatch = res.data.match(/<title>(.*?)<\/title>/);
-  const title = titleMatch ? titleMatch[1] : "";
+    const match = (pattern: RegExp) => html.match(pattern)?.[1] ?? "";
 
-  const descriptionMatch = res.data.match(
-    /<meta name="description" content="(.*?)"/
-  );
-  const description = descriptionMatch ? descriptionMatch[1] : "";
-
-  const imageMatch = res.data.match(
-    /<meta property="og:image" content="(.*?)"/
-  );
-  const imageUrl = imageMatch ? imageMatch[1] : "";
-
-  return new Response(
-    JSON.stringify({
+    return Response.json({
       success: 1,
       meta: {
-        title,
-        description,
-        image: {
-          url: imageUrl,
-        },
+        title: match(/<title[^>]*>([^<]*)<\/title>/i),
+        description: match(/<meta name="description" content="([^"]*)"/i),
+        image: { url: match(/<meta property="og:image" content="([^"]*)"/i) },
       },
-    })
-  );
+    });
+  } catch {
+    // Editor.js reads `success` to show its own "couldn't fetch the link" message.
+    return Response.json({ success: 0 }, { status: 400 });
+  }
 }

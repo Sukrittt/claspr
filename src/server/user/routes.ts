@@ -57,35 +57,16 @@ export const registerUser = publicProcedure
   });
 
 /**
- * To get existing user from the database.
- *
- * @param {object} input - The input parameters for registration of a new user.
- * @param {string} input.email - The email of the user.
+ * To get the role of the signed in user. The role is null until they are onboarded.
  */
-export const getUserRoleByEmail = publicProcedure
-  .input(
-    z.object({
-      email: z.string().email(),
-    }),
-  )
-  .mutation(async ({ input }) => {
-    const { email } = input;
-
-    const existingUser = await db.user.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (!existingUser) {
-      return new TRPCError({
-        code: "BAD_REQUEST",
-        message: "Your account does not exist.",
-      });
-    }
-
-    return existingUser.role;
+export const getUserRole = privateProcedure.mutation(async ({ ctx }) => {
+  const existingUser = await db.user.findUnique({
+    where: { id: ctx.userId },
+    select: { role: true },
   });
+
+  return existingUser?.role ?? null;
+});
 
 /**
  * To update user details and onboard the user.
@@ -111,7 +92,7 @@ export const onBoardUser = privateProcedure
     });
 
     if (!existingUser) {
-      return new TRPCError({
+      throw new TRPCError({
         code: "BAD_REQUEST",
         message: "We couldn't find your account.",
       });
@@ -179,7 +160,7 @@ export const onBoardUser = privateProcedure
         firstName: ctx.username ?? "",
       },
       payload: {
-        message: `Welcome to Scribe! You have successfully onboarded as a ${role}.`,
+        message: `Welcome to Claspr! You have successfully onboarded as a ${role}.`,
       },
     });
 
@@ -203,37 +184,8 @@ export const onBoardUser = privateProcedure
   });
 
 /**
- * Delete user's from the database.
- *
- * @param {object} input - The input parameters for deleting the account of a user.
- * @param {string} input.userId - The id of the user.
+ * To delete the account of the signed in user.
  */
-export const deleteAccount = publicProcedure
-  .input(
-    z.object({
-      userId: z.string(),
-    }),
-  )
-  .mutation(async ({ input }) => {
-    const { userId } = input;
-
-    const existingUser = await db.user.findUnique({
-      where: {
-        id: userId,
-      },
-      select: { id: true },
-    });
-
-    if (!existingUser) {
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "We couldn't find your account. Please try again later.",
-      });
-    }
-
-    await db.user.delete({
-      where: {
-        id: userId,
-      },
-    });
-  });
+export const deleteAccount = privateProcedure.mutation(async ({ ctx }) => {
+  await db.user.delete({ where: { id: ctx.userId } });
+});

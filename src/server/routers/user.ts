@@ -1,6 +1,6 @@
 import { createTRPCRouter } from "@/server/trpc";
 import {
-  getUserRoleByEmail,
+  getUserRole,
   registerUser,
   onBoardUser,
   deleteAccount,
@@ -8,7 +8,7 @@ import {
 
 export const userRouter = createTRPCRouter({
   registerUser,
-  getUserRoleByEmail,
+  getUserRole,
   onBoardUser,
   deleteAccount,
 });

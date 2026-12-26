@@ -5,7 +5,8 @@ import { useTheme } from "next-themes";
 import { Bookmark } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SectionType } from "@prisma/client";
-import EmojiPicker, { Theme } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+import type { Theme } from "emoji-picker-react";
 
 import {
   Popover,
@@ -15,6 +16,10 @@ import {
 import { trpc } from "@/trpc/client";
 import { CustomTooltip } from "@/components/custom/custom-tooltip";
 import { createdClassSections, joinedClassSections } from "@/atoms";
+
+const EmojiPicker = dynamic(() => import("emoji-picker-react"), {
+  ssr: false,
+});
 
 interface EmojiPopoverProps {
   emojiUrl: string | null;
@@ -92,11 +97,11 @@ export const EmojiPopover: React.FC<EmojiPopoverProps> = ({
 
   const getTheme = () => {
     if (theme === "dark") {
-      return Theme.DARK;
+      return "dark" as Theme;
     } else if (theme === "light") {
-      return Theme.LIGHT;
+      return "light" as Theme;
     } else {
-      return Theme.AUTO;
+      return "auto" as Theme;
     }
   };
 

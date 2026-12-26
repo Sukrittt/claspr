@@ -11,11 +11,18 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useMounted } from "@/hooks/use-mounted";
 import { useBreadCrumbs } from "@/hooks/use-breadcrumbs";
 
 export const BreadCrumbs = () => {
   const pathname = usePathname();
-  const { breadcrumbs, handleChangeBreadcrumb } = useBreadCrumbs();
+  const mounted = useMounted();
+  const { breadcrumbs: allBreadcrumbs, handleChangeBreadcrumb } =
+    useBreadCrumbs();
+
+  // The page can fill the breadcrumbs before this streamed navbar hydrates, so
+  // the first render has to match the server, which only knows the dashboard.
+  const breadcrumbs = mounted ? allBreadcrumbs : allBreadcrumbs.slice(0, 1);
 
   return (
     <Breadcrumb>

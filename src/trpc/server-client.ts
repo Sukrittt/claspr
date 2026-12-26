@@ -1,11 +1,6 @@
-import { httpBatchLink } from "@trpc/client";
-
 import { appRouter } from "@/server";
+import { getAuthSession } from "@/lib/auth";
 
 export const serverClient = appRouter.createCaller({
-  links: [
-    httpBatchLink({
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/api/trpc`,
-    }),
-  ],
+  getSession: getAuthSession,
 });

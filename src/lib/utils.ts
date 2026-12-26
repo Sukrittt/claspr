@@ -1,4 +1,3 @@
-import moment from "moment";
 import { twMerge } from "tailwind-merge";
 import { type ClassValue, clsx } from "clsx";
 import { ReadonlyURLSearchParams } from "next/navigation";
@@ -37,24 +36,34 @@ export const createUrl = (
   return `${pathname}${queryString}`;
 };
 
+/** Adds `query` to the current params. Null and undefined values remove the key. */
+export const mergeQuery = (
+  pathname: string,
+  current: URLSearchParams | ReadonlyURLSearchParams,
+  query: Record<string, string | null | undefined>
+) => {
+  const params = new URLSearchParams(current.toString());
+
+  for (const [key, value] of Object.entries(query)) {
+    if (value === null || value === undefined) params.delete(key);
+    else params.set(key, value);
+  }
+
+  return createUrl(pathname, params);
+};
+
 export function timeAgo(timestamp: Date) {
-  const postDate = new Date(timestamp);
-  let time = moment(postDate).fromNow();
-  time = time.replace("a ", "");
-  time = time.replace("an ", "");
-  time = time.replace("few seconds", "5s");
-  time = time.replace(" seconds", "s");
-  time = time.replace(" minutes", " min");
-  time = time.replace("minute", "1 min");
-  time = time.replace(" hours", "hr");
-  time = time.replace("hour", "1hr");
-  time = time.replace(" days", "d");
-  time = time.replace("day", "1d");
-  time = time.replace(" months", "months");
-  time = time.replace("month", "1 month");
-  time = time.replace(" years", "y");
-  time = time.replace("year", "1y");
-  return time;
+  const minutes = (Date.now() - new Date(timestamp).getTime()) / 60_000;
+
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${Math.floor(minutes)} min ago`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)}hr ago`;
+
+  const days = Math.floor(minutes / (60 * 24));
+
+  if (days < 30) return `${days}d ago`;
+  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
 }
 
 export function getShortenedText(text: string, maxLength: number) {
