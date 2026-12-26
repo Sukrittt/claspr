@@ -29,7 +29,7 @@ export const RandomizedQuote = () => {
           className="space-y-2 w-1/2"
         >
           <div className="h-10 w-10 absolute -ml-10">
-            <Image src="/image.png" alt="quotes" fill priority />
+            <Image src="/image.png" alt="" fill sizes="40px" priority />
           </div>
           <h1 className="text-7xl font-bold text-neutral-200 leading-tight">
             {randomQuote.quote}

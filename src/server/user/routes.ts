@@ -160,7 +160,7 @@ export const onBoardUser = privateProcedure
         firstName: ctx.username ?? "",
       },
       payload: {
-        message: `Welcome to Scribe! You have successfully onboarded as a ${role}.`,
+        message: `Welcome to Claspr! You have successfully onboarded as a ${role}.`,
       },
     });
 
