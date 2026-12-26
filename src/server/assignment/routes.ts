@@ -2,10 +2,11 @@ import { z } from "zod";
 import { format } from "date-fns";
 import { TRPCError } from "@trpc/server";
 
-import { db } from "@/lib/db";
+import { db, publicUserSelect } from "@/lib/db";
 import { NovuEvent, novu } from "@/lib/novu";
 import { privateProcedure } from "@/server/trpc";
 import { EVENT_DATE_FORMAT } from "@/config/utils";
+import { getIsPartOfClassAuth } from "@/server/class/routes";
 
 /**
  * To create an assignment in a classroom.
@@ -226,8 +227,15 @@ export const getAssignments = privateProcedure
       classroomId: z.string(),
     }),
   )
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const { classroomId } = input;
+
+    if (!(await getIsPartOfClassAuth(classroomId, ctx.userId))) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You are not a member of this classroom.",
+      });
+    }
 
     const assignments = await db.assignment.findMany({
       where: {
@@ -291,6 +299,10 @@ export const getAssignment = privateProcedure
   )
   .query(async ({ input, ctx }) => {
     const { assignmentId, classroomId } = input;
+
+    // Pages render a 404 for a null assignment, so outsiders get the same answer.
+    if (!(await getIsPartOfClassAuth(classroomId, ctx.userId)))
+      return { assignment: null, isJoinedAsTeacher: false };
 
     const assignment = await db.assignment.findFirst({
       where: {
@@ -453,7 +465,7 @@ export const getNotSubmittedStudents = privateProcedure
       assignmentId: z.string(),
     }),
   )
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const { assignmentId } = input;
 
     const existingAssignment = await db.assignment.findFirst({
@@ -468,6 +480,13 @@ export const getNotSubmittedStudents = privateProcedure
       });
     }
 
+    if (!(await isTeacherAuthed(existingAssignment.classRoomId, ctx.userId))) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You are not authorized to view these members.",
+      });
+    }
+
     const notSubmittedMembers = await db.membership.findMany({
       where: {
         classRoomId: existingAssignment.classRoomId,
@@ -479,7 +498,7 @@ export const getNotSubmittedStudents = privateProcedure
         },
       },
       include: {
-        user: true,
+        user: { select: publicUserSelect },
       },
     });
 

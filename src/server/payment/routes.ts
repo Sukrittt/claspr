@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 
 import { db } from "@/lib/db";
 import { NovuEvent, novu } from "@/lib/novu";
 import { privateProcedure } from "@/server/trpc";
+import { pricingStrategy } from "@/config/ai";
+import { getRazorpay, isValidPaymentSignature } from "@/lib/razorpay";
 
 /**
  * To make a payment and add credits to the user's account.
@@ -14,23 +17,53 @@ import { privateProcedure } from "@/server/trpc";
 export const makePayment = privateProcedure
   .input(
     z.object({
-      amount: z.number().positive(),
-      credits: z.number().positive(),
       razorpay_payment_id: z.string(),
       razorpay_order_id: z.string(),
       razorpay_signature: z.string(),
     }),
   )
   .mutation(async ({ input, ctx }) => {
-    const {
-      amount,
-      credits,
-      razorpay_payment_id,
-      razorpay_order_id,
-      razorpay_signature,
-    } = input;
+    const { razorpay_payment_id, razorpay_order_id, razorpay_signature } =
+      input;
 
-    const promises = [
+    const isValid = isValidPaymentSignature(
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+    );
+
+    if (!isValid) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "We couldn't verify this payment.",
+      });
+    }
+
+    const [order, user, existingPayment] = await Promise.all([
+      getRazorpay().orders.fetch(razorpay_order_id),
+      db.user.findUnique({
+        where: { id: ctx.userId },
+        select: { role: true },
+      }),
+      db.payment.findFirst({
+        where: { razorpay_order_id },
+        select: { id: true },
+      }),
+    ]);
+
+    if (!user?.role || existingPayment) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "This payment has already been processed.",
+      });
+    }
+
+    // Trust what was actually paid, not what the browser says was paid.
+    const paid = Number(order.amount) / 100;
+    const amount = Math.round(paid);
+    const credits = Math.round(paid / pricingStrategy[user.role].perCredit);
+
+    await db.$transaction([
       db.user.update({
         where: { id: ctx.userId },
         data: {
@@ -49,9 +82,7 @@ export const makePayment = privateProcedure
           userId: ctx.userId,
         },
       }),
-    ];
-
-    await Promise.all(promises);
+    ]);
 
     const novuPromises = [
       novu.trigger(NovuEvent.Claspr, {
@@ -78,6 +109,8 @@ export const makePayment = privateProcedure
     ];
 
     await Promise.all(novuPromises);
+
+    return { credits };
   });
 
 /**

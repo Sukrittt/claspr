@@ -1,10 +1,10 @@
-import { Comment, Discussion, Reaction, Reply, User } from "@prisma/client";
+import { Comment, Discussion, Reaction, Reply } from "@prisma/client";
 
 import { MinifiedUser } from ".";
 
 export type ExtendedComment = Comment & {
-  sender: User;
-  receiver: User | null;
+  sender: MinifiedUser;
+  receiver: MinifiedUser | null;
 };
 
 type MinifiedDiscussion = Pick<

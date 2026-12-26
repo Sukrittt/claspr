@@ -1,23 +1,25 @@
-import Razorpay from "razorpay";
 import { randomUUID } from "crypto";
 
+import { getAuthSession } from "@/lib/auth";
+import { getRazorpay } from "@/lib/razorpay";
+
 export async function POST(req: Request) {
-  const { amount: rawAmount } = await req.json();
+  const session = await getAuthSession();
+  if (!session) return new Response("Unauthorized", { status: 401 });
 
-  const amount = rawAmount as number;
+  const { amount } = await req.json();
 
-  // Initialize razorpay object
-  const razorpay = new Razorpay({
-    key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-    key_secret: process.env.RAZORPAY_KEY_SECRET!,
-  });
+  if (typeof amount !== "number" || !(amount > 0))
+    return new Response("Invalid amount", { status: 400 });
+
+  const razorpay = getRazorpay();
 
   // Create an order -> generate the OrderID -> Send it to the Front-end
   const payment_capture = 1;
   const currency = "INR";
 
   const options = {
-    amount: (amount * 100).toString(),
+    amount: Math.round(amount * 100).toString(),
     currency,
     receipt: randomUUID(),
     payment_capture,

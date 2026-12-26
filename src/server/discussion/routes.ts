@@ -248,7 +248,7 @@ export const getDiscussionDetails = privateProcedure
       discussionType: DiscussionEnum,
     }),
   )
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const { discussionId, discussionType } = input;
 
     const discussion = await db.discussion.findFirst({
@@ -365,7 +365,10 @@ export const getDiscussionDetails = privateProcedure
       },
     });
 
-    if (!discussion) {
+    if (
+      !discussion ||
+      !(await getIsPartOfClassAuth(discussion.classroomId, ctx.userId))
+    ) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "We couldn't find the classroom you are looking for.",
@@ -518,13 +521,19 @@ export const addReaction = privateProcedure
       });
     }
 
-    const existingReply = await db.reply.findFirst({
-      where: { id: replyId },
-      select: {
-        creatorId: true,
-        creator: { select: { name: true, email: true } },
-      },
-    });
+    // A reaction belongs to a reply, or to the discussion itself when there is no reply.
+    const existingReply = replyId
+      ? await db.reply.findFirst({
+          where: { id: replyId, discussionId },
+          select: {
+            creatorId: true,
+            creator: { select: { name: true, email: true } },
+          },
+        })
+      : {
+          creatorId: existingDiscussion.creator.id,
+          creator: existingDiscussion.creator,
+        };
 
     if (!existingReply) {
       throw new TRPCError({
@@ -593,7 +602,7 @@ export const addReaction = privateProcedure
               firstName: existingReply.creator.name ?? "",
             },
             payload: {
-              message: `${ctx.username} reacted ${emoji ?? ""} to your reply.`,
+              message: `${ctx.username} reacted ${emoji ?? ""} to your ${replyId ? "reply" : "discussion"}.`,
             },
           });
         }
@@ -618,7 +627,7 @@ export const addReaction = privateProcedure
             firstName: existingReply.creator.name ?? "",
           },
           payload: {
-            message: `${ctx.username} reacted ${emoji ?? ""} to your reply.`,
+            message: `${ctx.username} reacted ${emoji ?? ""} to your ${replyId ? "reply" : "discussion"}.`,
           },
         });
       }
@@ -914,7 +923,7 @@ export const toggleAnswerSelection = privateProcedure
           firstName: existingReply.creator.name ?? "",
         },
         payload: {
-          message: `${ctx.username} has ${existingReply.selected ? "selected" : "removed"} your reply as an answer.`,
+          message: `${ctx.username} has ${existingReply.selected ? "removed" : "selected"} your reply as an answer.`,
           url: `/c/${existingReply.discussion.classroomId}?tab=discussions&active=questionnaires&discussion=${existingReply.discussionId}`,
         },
       });

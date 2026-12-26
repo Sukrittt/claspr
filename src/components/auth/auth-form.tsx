@@ -63,7 +63,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ authType }) => {
     },
   });
 
-  const { mutate: handleRouting } = trpc.user.getUserRoleByEmail.useMutation({
+  const { mutate: handleRouting } = trpc.user.getUserRole.useMutation({
     onSuccess: async (userRole) => {
       let url = "/dashboard";
 
@@ -91,7 +91,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ authType }) => {
       }
 
       if (res?.ok) {
-        handleRouting({ email: data.email });
+        handleRouting();
       } else {
         toast.error("Something went wrong");
       }
@@ -99,8 +99,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ authType }) => {
       setIsLoading(false);
     }
   };
-
-  const handleRedirection = (email: string) => {};
 
   const { mutate: registerUser, isLoading: isRegistering } =
     trpc.user.registerUser.useMutation({

@@ -292,6 +292,7 @@ export const removeSection = privateProcedure
         where: {
           order: { gt: deletedSectionOrder },
           creatorId: ctx.userId,
+          sectionType: existingSection.sectionType,
         },
         data: {
           order: { decrement: 1 },

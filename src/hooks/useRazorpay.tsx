@@ -1,4 +1,3 @@
-import axios from "axios";
 import { toast } from "sonner";
 import { useState } from "react";
 
@@ -19,7 +18,6 @@ type OrderResponse = {
 type PaymentPayload = {
   username: string;
   amount: number;
-  credits: number;
 };
 
 export const useRazorPay = () => {
@@ -31,7 +29,7 @@ export const useRazorPay = () => {
     setIsLoading(true);
 
     try {
-      const { username, amount, credits } = payload;
+      const { username, amount } = payload;
 
       const res = await initializeRazorpay();
 
@@ -40,8 +38,13 @@ export const useRazorPay = () => {
         return;
       }
 
-      const response = await axios.post("/api/order", { amount });
-      const data = response.data as OrderResponse;
+      const response = await fetch("/api/order", {
+        method: "POST",
+        body: JSON.stringify({ amount }),
+      });
+      if (!response.ok) throw new Error("Order creation failed");
+
+      const data = (await response.json()) as OrderResponse;
 
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
@@ -55,8 +58,6 @@ export const useRazorPay = () => {
             response;
 
           handleOrderCreation({
-            amount,
-            credits,
             razorpay_payment_id,
             razorpay_order_id,
             razorpay_signature,

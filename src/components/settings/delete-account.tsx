@@ -16,32 +16,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export const DeleteAccount = ({ sessionId }: { sessionId: string }) => {
+export const DeleteAccount = () => {
   const [open, setOpen] = useState(false);
-  const [startedDeletion, setStartedDeletion] = useState(false);
-  const [userId] = useState(sessionId); // In case signOut() makes the session null
 
   const { mutate: deleteAccount, isLoading } =
     trpc.user.deleteAccount.useMutation({
       onSuccess: () => {
         toast.success("Your account has been deleted");
 
-        setStartedDeletion(false);
-        setOpen(false);
+        signOut({ callbackUrl: window.location.origin });
       },
     });
-
-  const handleDeleteAccount = () => {
-    setStartedDeletion(true);
-
-    signOut({
-      callbackUrl: `${window.location.origin}`,
-    });
-
-    deleteAccount({
-      userId,
-    });
-  };
 
   return (
     <AlertDialog open={open} onOpenChange={(val) => setOpen(val)}>
@@ -61,11 +46,11 @@ export const DeleteAccount = ({ sessionId }: { sessionId: string }) => {
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <Button
-            onClick={handleDeleteAccount}
+            onClick={() => deleteAccount()}
             className="pt-2"
-            disabled={startedDeletion || isLoading}
+            disabled={isLoading}
           >
-            {startedDeletion || isLoading ? (
+            {isLoading ? (
               <Loader2 className="h-3.5 w-[3.25rem] animate-spin" />
             ) : (
               "Continue"

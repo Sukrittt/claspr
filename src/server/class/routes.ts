@@ -211,11 +211,24 @@ export const leaveClass = privateProcedure
       membershipId: z.string(),
     }),
   )
-  .mutation(async ({ input }) => {
+  .mutation(async ({ ctx, input }) => {
     const { membershipId } = input;
 
+    // Members can leave, the owner can remove anyone, co-teachers can remove students.
     const existingMembership = await db.membership.findFirst({
-      where: { id: membershipId },
+      where: {
+        id: membershipId,
+        OR: [
+          { userId: ctx.userId },
+          { classRoom: { teacherId: ctx.userId } },
+          {
+            isTeacher: false,
+            classRoom: {
+              students: { some: { userId: ctx.userId, isTeacher: true } },
+            },
+          },
+        ],
+      },
       select: { id: true },
     });
 
@@ -562,8 +575,11 @@ export const getClassroom = privateProcedure
       classroomId: z.string(),
     }),
   )
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const { classroomId } = input;
+
+    // The result includes the join code, so outsiders get the same answer as for a missing class.
+    if (!(await getIsPartOfClassAuth(classroomId, ctx.userId))) return null;
 
     const classroom = await db.classRoom.findFirst({
       where: {

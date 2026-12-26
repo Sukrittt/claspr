@@ -17,3 +17,11 @@ if (process.env.NODE_ENV === "production") {
 }
 
 export const db = prisma;
+
+/** The user fields that are safe to send to other users. Never return a full User row. */
+export const publicUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  image: true,
+} as const;

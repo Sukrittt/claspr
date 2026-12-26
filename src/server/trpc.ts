@@ -5,7 +5,10 @@ import { TRPCError, initTRPC } from "@trpc/server";
 import { getAuthSession } from "@/lib/auth";
 
 export const createTRPCContext = () => {
-  return {};
+  let session: ReturnType<typeof getAuthSession> | undefined;
+
+  // Memoised so a batch of procedures does one session lookup instead of one each.
+  return { getSession: () => (session ??= getAuthSession()) };
 };
 
 const t = initTRPC.context<typeof createTRPCContext>().create({
@@ -25,8 +28,8 @@ const t = initTRPC.context<typeof createTRPCContext>().create({
 export const createTRPCRouter = t.router;
 export const publicProcedure = t.procedure;
 
-const enforcedUserIsAuthed = t.middleware(async ({ next }) => {
-  const session = await getAuthSession();
+const enforcedUserIsAuthed = t.middleware(async ({ ctx, next }) => {
+  const session = await ctx.getSession();
 
   if (!session) {
     throw new TRPCError({

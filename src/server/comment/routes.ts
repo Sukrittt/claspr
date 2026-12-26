@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 
-import { db } from "@/lib/db";
+import { db, publicUserSelect } from "@/lib/db";
 import { NovuEvent, novu } from "@/lib/novu";
 import { privateProcedure } from "@/server/trpc";
+import { isTeacherAuthed } from "@/server/assignment/routes";
 
 /**
  * To get comments associated with an assignment.
@@ -33,6 +34,21 @@ export const getComments = privateProcedure
         OR: [{ senderId: ctx.userId }, { receiverId: ctx.userId }],
       };
     } else {
+      const assignment = await db.assignment.findUnique({
+        where: { id: assignmentId },
+        select: { classRoomId: true },
+      });
+
+      if (
+        !assignment ||
+        !(await isTeacherAuthed(assignment.classRoomId, ctx.userId))
+      ) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "You are not authorized to view these comments.",
+        });
+      }
+
       whereClause = {
         assignmentId,
         OR: [{ senderId: ctx.userId, receiverId }, { senderId: receiverId }],
@@ -42,8 +58,8 @@ export const getComments = privateProcedure
     const comments = await db.comment.findMany({
       where: whereClause,
       include: {
-        sender: true,
-        receiver: true,
+        sender: { select: publicUserSelect },
+        receiver: { select: publicUserSelect },
       },
       orderBy: {
         createdAt: "desc",

@@ -2,9 +2,10 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { SubmissionStatus } from "@prisma/client";
 
-import { db } from "@/lib/db";
+import { db, publicUserSelect } from "@/lib/db";
 import { FilterType } from "@/types";
 import { privateProcedure } from "@/server/trpc";
+import { isTeacherAuthed } from "@/server/assignment/routes";
 import { NovuEvent, novu } from "@/lib/novu";
 
 /**
@@ -178,10 +179,25 @@ export const getAssignmentSubmissions = privateProcedure
       ]),
     }),
   )
-  .query(async ({ input }) => {
+  .query(async ({ ctx, input }) => {
     const { assignmentId, status } = input;
 
     if (status === "not-submitted") return [];
+
+    const assignment = await db.assignment.findUnique({
+      where: { id: assignmentId },
+      select: { classRoomId: true },
+    });
+
+    if (
+      !assignment ||
+      !(await isTeacherAuthed(assignment.classRoomId, ctx.userId))
+    ) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "You are not authorized to view these submissions.",
+      });
+    }
 
     const submissionStatus = getSubmissionStatus(status);
 
@@ -193,7 +209,7 @@ export const getAssignmentSubmissions = privateProcedure
       include: {
         member: {
           include: {
-            user: true,
+            user: { select: publicUserSelect },
           },
         },
         media: true,
@@ -300,7 +316,7 @@ export const unsubmit = privateProcedure
       submissionId: z.string(),
     }),
   )
-  .mutation(async ({ input }) => {
+  .mutation(async ({ ctx, input }) => {
     const { assignmentId, submissionId } = input;
 
     const existingAnnouncment = await db.assignment.findFirst({
@@ -320,6 +336,7 @@ export const unsubmit = privateProcedure
       where: {
         id: submissionId,
         assignmentId,
+        member: { userId: ctx.userId },
       },
     });
 

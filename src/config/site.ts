@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Claspr",
   description:
     "Upgrade to claspr for seamless organization, AI-powered interactions, and collaborative learning. Effortlessly manage assignments, engage with students, and stay ahead with our innovative features.",
-  url: "https://claspr.com",
+  url: "https://claspr.vercel.app",
   privacyLastModified: "06/06/2024",
 };
 
@@ -104,7 +104,7 @@ export const features = [
   "File uploads with Uploadthing",
   "ORM with Prisma ORM",
   "Database with Supabase",
-  "Ai integration with OpenAI GPT-4",
+  "AI integration with Groq",
   "Editor with Editor.js",
   "Charts with Recharts",
   "Ratelimiting with Upstash",

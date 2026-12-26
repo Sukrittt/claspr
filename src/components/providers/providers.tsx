@@ -34,7 +34,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     trpc.createClient({
       links: [
         httpBatchLink({
-          url: `${process.env.NEXT_PUBLIC_SITE_URL}/api/trpc`,
+          // Relative, so every domain and preview URL talks to its own API.
+          url: "/api/trpc",
         }),
       ],
       transformer: superjson,

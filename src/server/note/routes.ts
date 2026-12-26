@@ -307,12 +307,13 @@ export const renameTopic = privateProcedure
       name: z.string(),
     }),
   )
-  .mutation(async ({ input }) => {
+  .mutation(async ({ ctx, input }) => {
     const { name, topicId } = input;
 
     const existingTopic = await db.topic.findFirst({
       where: {
         id: topicId,
+        Note: { creatorId: ctx.userId },
       },
     });
 
@@ -353,7 +354,7 @@ export const getNote = privateProcedure
   .query(async ({ ctx, input }) => {
     const { noteId, noteType, classroomId } = input;
 
-    if (noteType === "CLASSROOM" && classroomId) {
+    if (classroomId) {
       const isPartOfClass = await getIsPartOfClassAuth(classroomId, ctx.userId);
 
       if (!isPartOfClass) {
@@ -370,6 +371,8 @@ export const getNote = privateProcedure
         id: noteId,
         noteType,
         classroomId,
+        // Without a classroom to check membership of, only the author can read it.
+        creatorId: classroomId ? undefined : ctx.userId,
       },
       include: {
         topics: {
@@ -414,7 +417,7 @@ export const getNoteByTitle = privateProcedure
   .query(async ({ ctx, input }) => {
     const { query, noteType, classroomId } = input;
 
-    if (noteType === "CLASSROOM" && classroomId) {
+    if (classroomId) {
       const isPartOfClass = await getIsPartOfClassAuth(classroomId, ctx.userId);
 
       if (!isPartOfClass) {

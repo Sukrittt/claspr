@@ -1,3 +1,4 @@
+import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { TRPCError } from "@trpc/server";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -109,7 +110,8 @@ export const authOptions: NextAuthOptions = {
       });
 
       if (!dbUser) {
-        token.id = user!.id;
+        // No `user` means a cookie that outlived its deleted account.
+        if (user) token.id = user.id;
         return token;
       }
 
@@ -127,7 +129,8 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-export const getAuthSession = () => getServerSession(authOptions);
+// The jwt callback reads the user from the database, so share one lookup per render.
+export const getAuthSession = cache(() => getServerSession(authOptions));
 
 type Credentials = {
   email: string;

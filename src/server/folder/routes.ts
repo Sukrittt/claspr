@@ -211,7 +211,7 @@ export const removeFolder = privateProcedure
         id: folderId,
         userId: ctx.userId,
       },
-      select: { order: true },
+      select: { order: true, classroomId: true },
     });
 
     if (!existingFolder) {
@@ -234,6 +234,7 @@ export const removeFolder = privateProcedure
         where: {
           order: { gt: deletedFolderOrder },
           userId: ctx.userId,
+          classroomId: existingFolder.classroomId,
         },
         data: {
           order: { decrement: 1 },

@@ -13,7 +13,7 @@ export const Support = ({ sessionId }: { sessionId: string }) => {
           </p>
         </div>
 
-        <DeleteAccount sessionId={sessionId} />
+        <DeleteAccount />
       </div>
     </div>
   );

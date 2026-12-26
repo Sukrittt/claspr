@@ -1,7 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 
-import { ratelimit } from "@/server/ratelimit";
+import { isWithinRateLimit } from "@/server/ratelimit";
 
 const f = createUploadthing();
 
@@ -19,9 +19,7 @@ export const ourFileRouter = {
 
       if (!user) throw new Error("Unauthorized");
 
-      const { success } = await ratelimit.limit(user.id);
-
-      if (!success) throw new Error("Rate limit exceeded");
+      if (!(await isWithinRateLimit(user.id))) throw new Error("Rate limit exceeded");
 
       return { userId: user.id };
     })

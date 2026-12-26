@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { useAtom } from "jotai";
 import Markdown from "react-markdown";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpLeft, Check, Copy, Loader2, Sparkles } from "lucide-react";
@@ -17,7 +18,6 @@ import {
 import {
   useConversation,
   useCreateConversation,
-  useUpdateCredits,
 } from "@/hooks/conversation";
 import { ExtendedNote } from "@/types";
 import { FormattedNote } from "@/types/note";
@@ -67,7 +67,7 @@ export const NoteAi: React.FC<NoteAiProps> = ({
     useConversation(undefined, note.id, 30);
 
   const { mutate: createConversation } = useCreateConversation();
-  const { mutate: updateCredits } = useUpdateCredits();
+  const router = useRouter();
 
   const { mutate: handleSubmission, isLoading } = useMutation({
     mutationFn: async (userQuery: string) => {
@@ -135,7 +135,7 @@ export const NoteAi: React.FC<NoteAiProps> = ({
         while (!done) {
           const { value, done: doneReading } = await reader.read();
           done = doneReading;
-          const chunkValue = decoder.decode(value);
+          const chunkValue = decoder.decode(value, { stream: true });
 
           accResponse += chunkValue;
           setRes(accResponse);
@@ -155,8 +155,8 @@ export const NoteAi: React.FC<NoteAiProps> = ({
           answer: accResponse,
         });
 
-        // Update the credits
-        updateCredits({ credits: 1, updateType: "SUBTRACT" });
+        // The server charged a credit, refresh the balance in the navbar
+        router.refresh();
 
         setIsGenerating(false);
       }

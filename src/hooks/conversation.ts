@@ -1,5 +1,4 @@
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 
 import { trpc } from "@/trpc/client";
 
@@ -129,16 +128,6 @@ export const useGiveFeedback = ({ classroomId }: { classroomId: string }) => {
     },
     onSettled: () => {
       utils.conversation.getPreviousConversations.invalidate({ classroomId });
-    },
-  });
-};
-
-export const useUpdateCredits = () => {
-  const router = useRouter();
-
-  return trpc.conversation.updateCredits.useMutation({
-    onSuccess: () => {
-      router.refresh();
     },
   });
 };
