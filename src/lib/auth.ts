@@ -9,6 +9,11 @@ import CredentialsProvider from "next-auth/providers/credentials";
 
 import { db } from "@/lib/db";
 
+// Recent next-auth 4 releases prefer NEXTAUTH_URL over the request host.
+// This app is served from several Vercel domains and previews, so on Vercel the
+// request host has to win or sign-in callbacks go to the wrong domain.
+if (process.env.VERCEL) delete process.env.NEXTAUTH_URL;
+
 function getGoogleCredentials() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
